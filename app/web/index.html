@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>织音</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+  <script defer src="bundle.js"></script>
+</head>
+<body>
+  <main id="onboarding" class="screen page-scroll onboarding" hidden>
+    <div class="column onboarding-content">
+      <div class="onboarding-mark" aria-hidden="true">织音</div>
+      <span id="onboarding-progress" class="onboarding-progress"></span>
+      <section class="onboarding-step">
+        <h1 id="onboarding-title" class="onboarding-title" tabindex="-1"></h1>
+        <p id="onboarding-description" class="onboarding-description"></p>
+        <div id="onboarding-tip" class="onboarding-tip"></div>
+      </section>
+      <div id="onboarding-dots" class="onboarding-dots" aria-hidden="true"></div>
+      <div class="onboarding-actions">
+        <button id="onboarding-back" class="secondary" data-action="previousOnboarding" hidden>上一步</button>
+        <button id="onboarding-skip-first" class="text-button" data-action="skipOnboarding">跳过</button>
+        <button id="onboarding-next" class="primary" data-action="nextOnboarding">下一步</button>
+      </div>
+      <button id="onboarding-skip" class="text-button onboarding-skip" data-action="skipOnboarding" hidden>跳过引导</button>
+    </div>
+  </main>
+  <main id="home" class="screen page-scroll">
+    <div class="column home-content">
+      <nav class="top-nav" aria-label="主要栏目">
+        <button class="nav-item active" data-screen="home" data-action="switchScreen" aria-pressed="true">沟通</button>
+        <button class="nav-item" data-screen="scenes" data-action="switchScreen" aria-pressed="false">场景</button>
+        <button class="nav-item" data-screen="flow" data-action="switchScreen" aria-pressed="false">办事</button>
+        <button class="nav-item" data-screen="phrases" data-action="switchScreen" aria-pressed="false">更多</button>
+      </nav>
+      <header class="section-heading home-heading">
+        <div>
+          <h1 class="page-title" tabindex="-1">校园沟通</h1>
+          <p class="body-note">写一句、点收藏，或直接展示自建短语。</p>
+        </div>
+        <button class="text-button" data-action="openGuide">说明<span class="chevron" aria-hidden="true"></span></button>
+      </header>
+      <button class="primary compose-button" data-action="openCompose" aria-label="写一句，输入文字后放大展示">
+        <span class="compose-mark" aria-hidden="true"><span class="pencil"></span></span>
+        <span class="compose-label"><span class="compose-title">写一句</span><span class="compose-description">输入文字后放大展示</span></span>
+        <span class="chevron" aria-hidden="true"></span>
+      </button>
+      <div class="home-tools">
+        <button class="secondary home-tool" data-action="openBuilder"><span class="home-tool-title">拼一句</span><span class="home-tool-note">实用短句 + 大号数字键</span></button>
+        <button class="secondary home-tool" data-action="openNewPhrase"><span class="home-tool-title">新建短语</span><span class="home-tool-note">保存到本机常用</span></button>
+      </div>
+
+      <div class="section-heading quick-heading"><h2 class="section-title">我的收藏</h2><span id="favorite-count" class="section-count">0 条</span></div>
+      <div id="favorite-phrases"></div>
+      <p id="empty-favorites" class="empty-favorites">还没有收藏。到「场景」或「更多」中点收藏，短句会显示在这里。</p>
+
+      <div class="section-heading custom-heading"><h2 class="section-title">我的自建短语</h2><button class="text-button" data-action="openPhrases">管理</button></div>
+      <div id="home-custom-phrases" class="phrase-list"></div>
+      <p id="empty-home-custom" class="empty-favorites">还没有自建短语。点「新建短语」添加最常用的一句话。</p>
+    </div>
+  </main>
+
+  <main id="scenes" class="screen page-scroll" hidden>
+    <div class="column home-content">
+      <nav class="top-nav" aria-label="主要栏目">
+        <button class="nav-item" data-screen="home" data-action="switchScreen" aria-pressed="false">沟通</button>
+        <button class="nav-item active" data-screen="scenes" data-action="switchScreen" aria-pressed="true">场景</button>
+        <button class="nav-item" data-screen="flow" data-action="switchScreen" aria-pressed="false">办事</button>
+        <button class="nav-item" data-screen="phrases" data-action="switchScreen" aria-pressed="false">更多</button>
+      </nav>
+      <header class="section-heading home-heading"><div><h1 class="page-title" tabindex="-1">校园场景</h1><p class="body-note">选一个场景，点短句即可收藏或展示。</p></div><button class="text-button" data-action="openNewScene">＋ 新建场景</button></header>
+      <div id="scenes-list" class="scene-grid"></div>
+      <div id="custom-scene-actions" class="custom-scene-actions" hidden>
+        <button class="secondary" data-action="openNewScenePhrase">添加场景短句</button>
+        <button class="secondary danger-outline" data-action="deleteCustomScene">删除场景</button>
+      </div>
+      <h2 id="phrase-heading" class="section-title phrase-heading"></h2>
+      <div id="phrases"></div>
+      <p id="empty-scene-phrases" class="empty-favorites" hidden>这个场景还没有短句。点「添加场景短句」创建第一条。</p>
+    </div>
+  </main>
+
+  <main id="flow" class="screen page-scroll" hidden>
+    <div class="column guide-content">
+      <nav class="top-nav" aria-label="主要栏目">
+        <button class="nav-item" data-screen="home" data-action="switchScreen" aria-pressed="false">沟通</button>
+        <button class="nav-item" data-screen="scenes" data-action="switchScreen" aria-pressed="false">场景</button>
+        <button class="nav-item active" data-screen="flow" data-action="switchScreen" aria-pressed="true">办事</button>
+        <button class="nav-item" data-screen="phrases" data-action="switchScreen" aria-pressed="false">更多</button>
+      </nav>
+      <header class="section-heading guide-heading"><div><h1 class="page-title" tabindex="-1">校园办事流程</h1><p class="body-note">按窗口顺序点一句，再确认下一步。</p></div></header>
+      <div id="flow-list" class="flow-list"></div>
+    </div>
+  </main>
+
+  <main id="phrases" class="screen page-scroll" hidden>
+    <div class="column guide-content">
+      <nav class="top-nav" aria-label="主要栏目">
+        <button class="nav-item" data-screen="home" data-action="switchScreen" aria-pressed="false">沟通</button>
+        <button class="nav-item" data-screen="scenes" data-action="switchScreen" aria-pressed="false">场景</button>
+        <button class="nav-item" data-screen="flow" data-action="switchScreen" aria-pressed="false">办事</button>
+        <button class="nav-item active" data-screen="phrases" data-action="switchScreen" aria-pressed="true">更多</button>
+      </nav>
+      <header class="section-heading guide-heading"><div><h1 class="page-title" tabindex="-1">我的短语</h1><p class="body-note">管理本机短语、快速确认和显示设置。</p></div></header>
+      <button class="primary new-phrase-button" data-action="openNewPhrase">新建自建短语</button>
+      <div id="custom-phrases" class="phrase-list custom-list"></div>
+      <p id="empty-custom" class="empty-favorites">还没有自建短语。点「新建自建短语」添加最常用的一句话。</p>
+
+      <div class="section-heading quick-manage-heading"><h2 class="section-title">快速确认</h2><button class="text-button" data-action="restoreQuickReplies">恢复全部</button></div>
+      <div id="quick-manage-list" class="quick-manage-list"></div>
+      <p id="empty-quick-replies" class="empty-favorites">快速确认已全部移除。点「恢复全部」可以重新显示。</p>
+
+      <h2 class="section-title guide-settings-title">本地设置</h2>
+      <div class="guide-settings">
+        <button id="clear-favorites" class="secondary" data-action="clearFavorites">清除收藏</button>
+        <button class="secondary" data-action="resetDisplay">恢复默认显示</button>
+      </div>
+      <button class="secondary restore-starters-button" data-action="restoreStarterFavorites">恢复默认收藏短语</button>
+      <button class="secondary guide-open-button" data-action="openOnboardingHelp">查看新手引导</button>
+      <button class="secondary guide-open-button" data-action="openGuide">查看使用说明</button>
+      <h2 class="section-title guide-settings-title">配置迁移</h2>
+      <div class="config-actions">
+        <button class="secondary" data-action="exportConfig">导出配置</button>
+        <button class="secondary" data-action="importConfig">导入配置</button>
+      </div>
+      <p class="body-note config-note">导出的 JSON 文件包含收藏、自建短语、快速确认和显示设置，可在另一台手机导入。</p>
+    </div>
+  </main>
+
+  <main id="builder" class="screen page-scroll" hidden>
+    <div class="column builder-content">
+      <header class="section-heading"><h1 class="page-title" tabindex="-1">拼一句话</h1><button class="text-button" data-action="closeBuilder">返回首页</button></header>
+      <p class="body-note">按实际沟通需要拼接短句，再用大号数字补充号码、金额或时间。</p>
+      <section class="builder-preview" aria-live="polite">
+        <span class="builder-preview-label">你的句子</span>
+        <p id="builder-text" class="builder-text" hidden></p>
+        <p id="builder-placeholder" class="builder-placeholder">依次选择开头和要办的事情</p>
+        <span id="builder-count" class="character-count">0 / 160 字</span>
+      </section>
+      <div class="section-heading builder-section-heading"><h2 class="section-title">1. 选择开头</h2><button class="text-button" data-action="openBuilderCustom" data-type="lead">＋ 自定义</button></div>
+      <div id="builder-leads" class="builder-parts builder-choice-row"></div>
+      <div id="custom-builder-leads" class="custom-word-list"></div>
+      <div class="section-heading builder-section-heading"><h2 class="section-title">2. 选择要办的事情</h2><button class="text-button" data-action="openBuilderCustom" data-type="action">＋ 自定义</button></div>
+      <div id="builder-actions" class="builder-parts"></div>
+      <div id="custom-builder-actions" class="custom-word-list"></div>
+      <h2 class="section-title builder-section-title">补充号码或金额</h2>
+      <div id="number-pad" class="number-pad" role="group" aria-label="数字键"></div>
+      <div class="section-heading builder-section-heading"><h2 class="section-title">3. 可补充短句</h2><button class="text-button" data-action="openBuilderCustom" data-type="addition">＋ 自定义</button></div>
+      <div id="builder-additions" class="builder-parts builder-choice-row"></div>
+      <div id="custom-builder-additions" class="custom-word-list"></div>
+      <div class="builder-actions"><button class="secondary" data-action="closeBuilder">取消</button><button id="builder-submit" class="primary" data-action="submitBuilder" disabled>展示</button></div>
+    </div>
+  </main>
+
+  <main id="builderCustom" class="screen page-scroll" hidden>
+    <div class="column guide-content">
+      <header class="section-heading guide-heading"><h1 id="builder-custom-title" class="page-title" tabindex="-1"></h1><button class="text-button" data-action="cancelBuilderCustom">返回拼句</button></header>
+      <p class="body-note">添加后会出现在对应的拼句选项里，最多 40 字。</p>
+      <textarea id="builder-phrase-draft" class="draft-field custom-draft-field" rows="3" maxlength="40" placeholder="输入自定义短句" aria-label="自定义拼句短句"></textarea>
+      <div class="editor-actions custom-actions"><span id="builder-phrase-count" class="character-count">0 / 40 字</span><button class="text-button" data-action="cancelBuilderCustom">取消</button><button id="builder-phrase-save" class="primary submit-button" data-action="saveBuilderCustomPhrase" disabled>保存</button></div>
+    </div>
+  </main>
+
+  <main id="newScene" class="screen page-scroll" hidden>
+    <div class="column guide-content">
+      <header class="section-heading guide-heading"><h1 class="page-title" tabindex="-1">新建场景</h1><button class="text-button" data-action="openScenes">返回场景</button></header>
+      <p class="body-note">给新场景起一个容易辨认的名字，例如「校医院」或「学生事务中心」。</p>
+      <div class="editor-single-field"><input id="scene-label-draft" class="single-line-input" maxlength="20" placeholder="场景名称" aria-label="场景名称"></div>
+      <div class="editor-actions custom-actions"><span id="scene-label-count" class="character-count">0 / 20 字</span><button class="text-button" data-action="openScenes">取消</button><button id="scene-label-save" class="primary submit-button" data-action="saveCustomScene" disabled>保存场景</button></div>
+    </div>
+  </main>
+
+  <main id="newScenePhrase" class="screen page-scroll" hidden>
+    <div class="column guide-content">
+      <header class="section-heading guide-heading"><h1 class="page-title" tabindex="-1">添加场景短句</h1><button class="text-button" data-action="openScenes">返回场景</button></header>
+      <p class="body-note">短句会加入当前自定义场景，最多 160 字。</p>
+      <textarea id="scene-phrase-draft" class="draft-field custom-draft-field" rows="4" maxlength="160" placeholder="输入这个场景常用的话" aria-label="场景短句"></textarea>
+      <div class="editor-actions custom-actions"><span id="scene-phrase-count" class="character-count">0 / 160 字</span><button class="text-button" data-action="openScenes">取消</button><button id="scene-phrase-save" class="primary submit-button" data-action="saveScenePhrase" disabled>保存短句</button></div>
+    </div>
+  </main>
+
+  <main id="newPhrase" class="screen page-scroll" hidden>
+    <div class="column guide-content">
+      <header class="section-heading guide-heading"><h1 class="page-title" tabindex="-1">新建短语</h1><button class="text-button" data-action="cancelNewPhrase">返回我的短语</button></header>
+      <p class="body-note">写一句在校园里经常需要展示的话，保存在本机。</p>
+      <textarea id="custom-draft" class="draft-field custom-draft-field" rows="4" maxlength="160" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="新建短语文字" placeholder="例如：请带我去校医院。"></textarea>
+      <div class="editor-actions custom-actions"><span id="custom-count" class="character-count">0 / 160 字</span><button class="text-button" data-action="cancelNewPhrase">取消</button><button id="custom-save" class="primary submit-button" data-action="saveCustomPhrase" disabled>保存</button></div>
+    </div>
+  </main>
+
+  <main id="board" class="screen board" hidden>
+    <header id="board-heading" class="column board-heading"><h1 class="board-title" tabindex="-1"></h1><p class="body-note"></p></header>
+    <div class="board-scroll" tabindex="0" role="region" aria-label="沟通文字"><div class="board-message"><p id="message" class="message-text" aria-live="polite"></p></div></div>
+    <footer id="board-footer" class="column board-footer">
+      <div class="board-main-actions"><button id="undo" class="secondary undo-button" data-action="undoMessage" hidden>撤回上一句</button><button id="continue" class="primary" data-action="continueConversation" hidden>继续交流</button><button id="reply" class="primary" data-action="openReply">对方回复</button></div>
+      <div class="tts-controls"><button id="tts-speak" class="primary tts-speak" data-action="toggleTts" disabled>朗读</button><div class="tts-voice-switch" role="group" aria-label="朗读声音"><button id="tts-male" class="tts-voice" data-action="selectTtsVoice" data-voice="male" aria-label="男声，较低音调" aria-pressed="false">男声</button><button id="tts-female" class="tts-voice" data-action="selectTtsVoice" data-voice="female" aria-label="女声，较高音调" aria-pressed="true">女声</button></div></div>
+      <p id="tts-note" class="tts-note" aria-live="polite">正在连接系统中文语音…</p>
+      <div class="board-controls">
+        <button id="font" class="setting-button" data-action="cycleFontSize">字号<span class="setting-value"></span></button>
+        <button id="contrast" class="setting-button" data-action="toggleContrast" aria-pressed="false">高对比<span class="setting-value"></span></button>
+        <button class="setting-button display-entry" data-action="enterDisplay">全屏展示</button>
+        <button class="setting-button end-button" data-action="endConversation">结束交流</button>
+      </div>
+    </footer>
+    <div id="display-dock" class="display-dock" hidden>
+      <button id="display-tts-speak" class="display-action" data-action="toggleTts" disabled>朗读</button>
+      <button id="display-tts-male" class="display-action" data-action="selectTtsVoice" data-voice="male" aria-label="男声，较低音调" aria-pressed="false">男声</button>
+      <button id="display-tts-female" class="display-action" data-action="selectTtsVoice" data-voice="female" aria-label="女声，较高音调" aria-pressed="true">女声</button>
+      <button id="display-undo" class="display-action" data-action="undoMessage" hidden>撤回</button>
+      <button class="display-action display-exit" data-action="exitDisplay">退出</button>
+    </div>
+  </main>
+
+  <main id="editor" class="screen page-scroll" hidden>
+    <div class="column editor-content">
+      <h1 id="editor-title" class="page-title editor-heading" tabindex="-1"></h1>
+      <textarea id="draft" class="draft-field" rows="4" maxlength="160" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="要展示的文字"></textarea>
+      <div class="editor-actions"><span id="character-count" class="character-count">0 / 160 字</span><button class="text-button cancel-button" data-action="cancelEditor">取消</button><button id="submit" class="primary submit-button" data-action="submitDraft" disabled>展示</button></div>
+      <div id="shortcuts" class="shortcuts" hidden><h2 class="section-title">快速确认</h2><div id="quick-replies" class="shortcut-grid"></div><p id="empty-quick-replies-editor" class="empty-favorites" hidden>快速确认已全部移除，可在「更多」中恢复。</p></div>
+    </div>
+  </main>
+
+  <main id="guide" class="screen page-scroll" hidden>
+    <div class="column guide-content">
+      <nav class="top-nav" aria-label="主要栏目">
+        <button class="nav-item" data-screen="home" data-action="switchScreen" aria-pressed="false">沟通</button>
+        <button class="nav-item" data-screen="scenes" data-action="switchScreen" aria-pressed="false">场景</button>
+        <button class="nav-item" data-screen="flow" data-action="switchScreen" aria-pressed="false">办事</button>
+        <button class="nav-item active" data-screen="phrases" data-action="switchScreen" aria-pressed="true">更多</button>
+      </nav>
+      <header class="section-heading guide-heading"><h1 class="page-title" tabindex="-1">使用说明</h1><button class="text-button" data-action="closeGuide">返回更多</button></header>
+      <div class="guide-steps">
+        <div class="guide-step"><img src="assets/guide-tap.png" class="guide-art" alt=""><div><h2 class="guide-step-title">点一句</h2><p class="body-note">从场景或收藏中点短句，也可以写一句、拼一句。</p></div></div>
+        <div class="guide-step"><img src="assets/guide-pass.png" class="guide-art" alt=""><div><h2 class="guide-step-title">递手机</h2><p class="body-note">把手机递给对方；需要时点「朗读」听声音，或全屏放大。</p></div></div>
+        <div class="guide-step"><img src="assets/guide-reply.png" class="guide-art" alt=""><div><h2 class="guide-step-title">回一句</h2><p class="body-note">对方点「对方回复」，输入或点快速确认；点错可撤回。</p></div></div>
+      </div>
+      <section class="guide-advice"><h2 class="section-title">沟通建议</h2><p class="body-note">一次说一件事，给对方留出阅读时间。收藏、自建短语和快速确认都保存在本机；结束后会清除当次消息。</p></section>
+    </div>
+  </main>
+
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-content">
+    <h2 id="confirm-title" class="section-title"></h2><p id="confirm-content" class="body-note"></p>
+    <form method="dialog" class="editor-actions"><button value="cancel" class="secondary cancel-button" autofocus>取消</button><button id="confirm-submit" value="confirm" class="primary">清除</button></form>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
+
+
+
+
+
+

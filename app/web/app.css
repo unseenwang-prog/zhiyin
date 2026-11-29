@@ -1,0 +1,196 @@
+body, h1, h2, p {
+  margin: 0;
+}
+
+html, body {
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button:focus-visible, textarea:focus-visible, [tabindex="0"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.page-scroll, .board-scroll {
+  overflow-y: auto;
+}
+
+.scene-art, .guide-art {
+  object-fit: contain;
+}
+
+.scene-button {
+  overflow-wrap: anywhere;
+}
+
+.editor-content {
+  height: auto;
+}
+
+.draft-field {
+  flex: none;
+  height: 145px;
+  resize: none;
+  font-family: inherit;
+}
+
+.draft-field::placeholder {
+  color: #656576;
+}
+
+@media (max-height: 450px) {
+  .draft-field {
+    height: 94px;
+  }
+}
+
+@media (max-height: 290px) {
+  .draft-field {
+    height: 60px;
+  }
+}
+
+#confirm {
+  width: calc(100% - 32px);
+  max-width: 360px;
+  padding: 18px;
+  border: 1px solid #D5D6E1;
+  border-radius: 16px;
+  color: #252534;
+  background: #FAF7EF;
+}
+
+#confirm::backdrop {
+  background: rgba(37, 37, 52, .5);
+}
+
+#confirm-content {
+  margin-top: 6px;
+}
+
+#toast:not(:empty) {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 14px;
+  background: #252534;
+  color: #FFF;
+  text-align: center;
+  pointer-events: none;
+}
+
+
+.tts-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.tts-speak {
+  flex: 0.8;
+  min-height: 50px;
+}
+
+.tts-voice-switch {
+  display: flex;
+  flex: 1.2;
+  gap: 4px;
+}
+
+.tts-voice {
+  flex: 1;
+  min-height: 50px;
+  padding: 4px;
+  border: 1px solid #D5D6E1;
+  border-radius: 11px;
+  background: #FFFDFA;
+  color: #343D76;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tts-voice[aria-pressed="true"] {
+  border-color: #343D76;
+  background: #343D76;
+  color: #FFF;
+}
+
+.tts-note {
+  padding: 3px 2px 0;
+  color: #656576;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.high-contrast .tts-voice,
+.high-contrast .tts-note {
+  border-color: #FFF;
+  color: #FFF;
+}
+
+.high-contrast .tts-voice[aria-pressed="true"] {
+  background: #FFF;
+  color: #000;
+}
+
+#display-dock {
+  flex-wrap: nowrap;
+  gap: 5px;
+}
+
+#display-dock .display-action {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 5px 2px;
+  border-radius: 13px;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+#display-dock .display-exit {
+  flex: 1.15;
+}
+
+.custom-draft-field {
+  height: 170px;
+}
+
+.display-only .board-message {
+  min-height: calc(100% + 64px);
+}
+
+@media (max-width: 340px) {
+  #display-dock {
+    right: 10px;
+    left: 10px;
+  }
+
+  #display-dock .display-action {
+    font-size: 11px;
+  }
+}
+
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+#display-dock .display-action[aria-pressed="true"] {
+  border-color: #343D76;
+  background: #343D76;
+  color: #FFF;
+}
+
+.high-contrast #display-dock .display-action[aria-pressed="true"] {
+  border-color: #FFF;
+  background: #FFF;
+  color: #000;
+}

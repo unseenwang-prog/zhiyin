@@ -1,0 +1,488 @@
+<view wx:if="{{editor}}" class="screen editor" style="padding-bottom: {{keyboardHeight}}px;">
+  <view class="column editor-content {{keyboardHeight ? 'keyboard-open' : ''}}">
+    <text class="page-title editor-heading" aria-role="heading" aria-level="1">{{editor === 'reply' ? '对方回复' : '写一句'}}</text>
+    <textarea
+      class="draft-field"
+      value="{{draft}}"
+      maxlength="{{maxLength}}"
+      placeholder="{{editor === 'reply' ? '在这里输入回复' : '在这里输入想说的话'}}"
+      placeholder-class="draft-placeholder"
+      aria-label="{{editor === 'reply' ? '回复文字' : '要展示的文字'}}"
+      adjust-position="{{false}}"
+      show-confirm-bar="{{false}}"
+      bindinput="updateDraft"
+      bindkeyboardheightchange="updateKeyboard"
+    ></textarea>
+    <view class="editor-actions">
+      <text class="character-count" aria-label="已输入 {{draft.length}} 字，最多 {{maxLength}} 字">{{draft.length}} / {{maxLength}} 字</text>
+      <button class="text-button cancel-button" bindtap="cancelEditor">取消</button>
+      <button class="primary submit-button" disabled="{{!canSubmit}}" bindtap="submitDraft">展示</button>
+    </view>
+    <view wx:if="{{editor === 'reply' && !keyboardHeight}}" class="shortcuts">
+      <text class="section-title" aria-role="heading" aria-level="2">快速确认</text>
+      <view wx:if="{{userQuickReplies.length}}" class="shortcut-grid">
+        <button wx:for="{{userQuickReplies}}" wx:key="id" class="secondary" data-text="{{item.text}}" bindtap="showQuickReply">{{item.text}}</button>
+      </view>
+      <view wx:else class="empty-favorites">快速确认已全部移除，可在「更多」中恢复。</view>
+    </view>
+  </view>
+</view>
+
+<scroll-view wx:elif="{{screen === 'onboarding'}}" class="screen onboarding" scroll-y="{{true}}">
+  <view class="column onboarding-content">
+    <view class="onboarding-mark" aria-hidden="{{true}}">织音</view>
+    <text class="onboarding-progress">第 {{onboardingStep + 1}} / {{onboardingSteps.length}} 步</text>
+    <view class="onboarding-step">
+      <text class="onboarding-title" aria-role="heading" aria-level="1">{{onboardingCurrent.title}}</text>
+      <text class="onboarding-description">{{onboardingCurrent.text}}</text>
+      <view class="onboarding-tip">{{onboardingCurrent.tip}}</view>
+    </view>
+    <view class="onboarding-dots" aria-hidden="{{true}}">
+      <view wx:for="{{onboardingSteps}}" wx:key="title" class="onboarding-dot {{index === onboardingStep ? 'active' : ''}}"></view>
+    </view>
+    <view class="onboarding-actions">
+      <button wx:if="{{onboardingStep > 0}}" class="secondary" bindtap="previousOnboarding">上一步</button>
+      <button wx:else class="text-button" bindtap="skipOnboarding">跳过</button>
+      <button class="primary" bindtap="nextOnboarding">{{onboardingStep === onboardingSteps.length - 1 ? '开始使用' : '下一步'}}</button>
+    </view>
+    <button wx:if="{{onboardingStep > 0}}" class="text-button onboarding-skip" bindtap="skipOnboarding">跳过引导</button>
+  </view>
+</scroll-view>
+<scroll-view wx:elif="{{screen === 'builder'}}" class="screen" scroll-y="{{true}}">
+  <view class="column builder-content">
+    <view class="section-heading">
+      <text class="page-title" aria-role="heading" aria-level="1">拼一句话</text>
+      <button class="text-button" bindtap="closeBuilder">返回首页</button>
+    </view>
+    <text class="body-note">按实际沟通需要拼接短句，再用大号数字补充号码、金额或时间。</text>
+    <view class="builder-preview">
+      <text class="builder-preview-label">你的句子</text>
+      <text wx:if="{{builderDraft}}" class="builder-text" aria-live="polite">{{builderDraft}}</text>
+      <text wx:else class="builder-placeholder">依次选择开头和要办的事情</text>
+      <text class="character-count">{{builderDraft.length}} / {{maxLength}} 字</text>
+    </view>
+
+    <view class="section-heading builder-section-heading">
+      <text class="section-title" aria-role="heading" aria-level="2">1. 选择开头</text>
+      <button class="text-button" data-type="lead" bindtap="openBuilderCustom">＋ 自定义</button>
+    </view>
+    <view class="builder-parts builder-choice-row">
+      <button
+        wx:for="{{builderLeadOptions}}"
+        wx:key="id"
+        class="secondary builder-part {{builderLead === item.text ? 'selected' : ''}} {{item.custom ? 'custom-option' : ''}}"
+        data-text="{{item.text}}"
+        bindtap="selectBuilderLead"
+        aria-pressed="{{builderLead === item.text}}"
+      >{{item.text}}</button>
+    </view>
+    <view wx:if="{{customBuilderPhrases.leads.length}}" class="custom-word-list">
+      <view class="custom-word-row" wx:for="{{customBuilderPhrases.leads}}" wx:key="*this">
+        <text>{{item}}</text><button class="custom-word-delete" data-type="lead" data-text="{{item}}" bindtap="deleteBuilderCustomPhrase">删除</button>
+      </view>
+    </view>
+
+    <view class="section-heading builder-section-heading">
+      <text class="section-title" aria-role="heading" aria-level="2">2. 选择要办的事情</text>
+      <button class="text-button" data-type="action" bindtap="openBuilderCustom">＋ 自定义</button>
+    </view>
+    <view class="builder-parts">
+      <button
+        wx:for="{{builderActionOptions}}"
+        wx:key="id"
+        class="secondary builder-part {{builderAction === item.text ? 'selected' : ''}} {{item.custom ? 'custom-option' : ''}}"
+        data-text="{{item.text}}"
+        bindtap="selectBuilderAction"
+        aria-pressed="{{builderAction === item.text}}"
+      >{{item.text}}</button>
+    </view>
+    <view wx:if="{{customBuilderPhrases.actions.length}}" class="custom-word-list">
+      <view class="custom-word-row" wx:for="{{customBuilderPhrases.actions}}" wx:key="*this">
+        <text>{{item}}</text><button class="custom-word-delete" data-type="action" data-text="{{item}}" bindtap="deleteBuilderCustomPhrase">删除</button>
+      </view>
+    </view>
+
+    <text class="section-title builder-section-title" aria-role="heading" aria-level="2">补充号码或金额</text>
+    <view class="number-pad" role="group" aria-label="数字键">
+      <button wx:for="{{numberKeys}}" wx:key="*this" class="number-key" data-digit="{{item}}" bindtap="appendBuilderDigit" aria-label="数字{{item}}">{{item}}</button>
+      <button class="number-key utility-key" bindtap="builderBackspace" aria-label="退格">⌫</button>
+      <button class="number-key utility-key clear-key" bindtap="clearBuilderDraft">清空</button>
+    </view>
+
+    <view class="section-heading builder-section-heading">
+      <text class="section-title" aria-role="heading" aria-level="2">3. 可补充短句</text>
+      <button class="text-button" data-type="addition" bindtap="openBuilderCustom">＋ 自定义</button>
+    </view>
+    <view class="builder-parts builder-choice-row">
+      <button
+        wx:for="{{builderAdditionOptions}}"
+        wx:key="id"
+        class="secondary builder-part {{item.selected ? 'selected' : ''}} {{item.custom ? 'custom-option' : ''}}"
+        data-text="{{item.text}}"
+        bindtap="toggleBuilderAddition"
+        aria-pressed="{{item.selected}}"
+      >{{item.text}}</button>
+    </view>
+    <view wx:if="{{customBuilderPhrases.additions.length}}" class="custom-word-list">
+      <view class="custom-word-row" wx:for="{{customBuilderPhrases.additions}}" wx:key="*this">
+        <text>{{item}}</text><button class="custom-word-delete" data-type="addition" data-text="{{item}}" bindtap="deleteBuilderCustomPhrase">删除</button>
+      </view>
+    </view>
+
+    <view class="builder-actions">
+      <button class="secondary" bindtap="closeBuilder">取消</button>
+      <button class="primary" disabled="{{!builderCanSubmit}}" bindtap="submitBuilder">展示</button>
+    </view>
+  </view>
+</scroll-view>
+
+<scroll-view wx:elif="{{screen === 'builderCustom'}}" class="screen" scroll-y="{{true}}">
+  <view class="column guide-content">
+    <view class="section-heading guide-heading">
+      <text class="page-title" aria-role="heading" aria-level="1">{{builderCustomTitle}}</text>
+      <button class="text-button" bindtap="cancelBuilderCustom">返回拼句</button>
+    </view>
+    <text class="body-note">添加后会出现在对应的拼句选项里，最多 40 字。</text>
+    <textarea class="draft-field custom-draft-field" value="{{builderPhraseDraft}}" maxlength="40" placeholder="输入自定义短句" placeholder-class="draft-placeholder" aria-label="自定义拼句短句" adjust-position="{{true}}" show-confirm-bar="{{false}}" bindinput="updateBuilderPhraseDraft"></textarea>
+    <view class="editor-actions custom-actions">
+      <text class="character-count">{{builderPhraseDraft.length}} / 40 字</text>
+      <button class="text-button" bindtap="cancelBuilderCustom">取消</button>
+      <button class="primary submit-button" disabled="{{!builderPhraseCanSave}}" bindtap="saveBuilderCustomPhrase">保存</button>
+    </view>
+  </view>
+</scroll-view>
+
+<scroll-view wx:elif="{{screen === 'home'}}" class="screen" scroll-y="{{true}}">
+  <view class="column home-content">
+    <view class="top-nav" role="tablist" aria-label="主要栏目">
+      <button class="nav-item active" data-screen="home" bindtap="switchScreen" aria-pressed="true">沟通</button>
+      <button class="nav-item" data-screen="scenes" bindtap="switchScreen" aria-pressed="false">场景</button>
+      <button class="nav-item" data-screen="flow" bindtap="switchScreen" aria-pressed="false">办事</button>
+      <button class="nav-item" data-screen="phrases" bindtap="switchScreen" aria-pressed="false">更多</button>
+    </view>
+    <view class="section-heading home-heading">
+      <view>
+        <text class="page-title" aria-role="heading" aria-level="1">校园沟通</text>
+        <text class="body-note">写一句、点收藏，或直接展示自建短语。</text>
+      </view>
+      <button class="text-button guide-link" bindtap="openGuide">
+        <text>说明</text><view class="chevron" aria-hidden="{{true}}"></view>
+      </button>
+    </view>
+
+    <button class="primary compose-button" bindtap="openCompose" aria-label="写一句，输入文字后放大展示">
+      <view class="compose-mark" aria-hidden="{{true}}"><view class="pencil"></view></view>
+      <view class="compose-label">
+        <text class="compose-title">写一句</text>
+        <text class="compose-description">输入文字后放大展示</text>
+      </view>
+      <view class="chevron" aria-hidden="{{true}}"></view>
+    </button>
+
+    <view class="home-tools">
+      <button class="secondary home-tool" bindtap="openBuilder">
+        <text class="home-tool-title">拼一句</text>
+        <text class="home-tool-note">实用短句 + 大号数字键</text>
+      </button>
+      <button class="secondary home-tool" bindtap="openNewPhrase">
+        <text class="home-tool-title">新建短语</text>
+        <text class="home-tool-note">保存到本机常用</text>
+      </button>
+    </view>
+
+    <view class="section-heading quick-heading">
+      <text class="section-title" aria-role="heading" aria-level="2">我的收藏</text>
+      <text class="section-count">{{favoritePhrases.length}} 条</text>
+    </view>
+    <view wx:if="{{favoritePhrases.length}}" class="home-phrase-grid">
+      <view class="home-phrase-card" wx:for="{{favoritePhrases}}" wx:key="id">
+        <button class="home-phrase-main" data-id="{{item.id}}" bindtap="showPhrase" aria-label="展示收藏短语：{{item.text}}"><text>{{item.text}}</text></button>
+        <button class="home-phrase-tool" data-id="{{item.id}}" bindtap="toggleFavorite" aria-label="从收藏移除：{{item.text}}">移除</button>
+      </view>
+    </view>
+    <view wx:else class="empty-favorites">还没有收藏。到「场景」或「更多」中点收藏，短句会显示在这里。</view>
+
+    <view class="section-heading custom-heading">
+      <text class="section-title" aria-role="heading" aria-level="2">我的自建短语</text>
+      <button class="text-button" bindtap="openPhrases">管理</button>
+    </view>
+    <view wx:if="{{customPhrases.length}}" class="home-phrase-grid">
+      <view class="home-phrase-card" wx:for="{{customPhrases}}" wx:key="id">
+        <button class="home-phrase-main" data-id="{{item.id}}" bindtap="showPhrase" aria-label="展示自建短语：{{item.text}}"><text>{{item.text}}</text></button>
+        <button
+          class="home-phrase-tool {{item.saved ? 'saved' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="toggleFavorite"
+          aria-label="{{item.saved ? '取消收藏' : '收藏'}}：{{item.text}}"
+          aria-pressed="{{item.saved}}"
+        >{{item.saved ? '已收藏' : '收藏'}}</button>
+      </view>
+    </view>
+    <view wx:else class="empty-favorites">还没有自建短语。点「新建短语」添加最常用的一句话。</view>
+  </view>
+</scroll-view>
+
+<scroll-view wx:elif="{{screen === 'scenes'}}" class="screen" scroll-y="{{true}}">
+  <view class="column home-content">
+    <view class="top-nav" role="tablist" aria-label="主要栏目">
+      <button class="nav-item" data-screen="home" bindtap="switchScreen" aria-pressed="false">沟通</button>
+      <button class="nav-item active" data-screen="scenes" bindtap="switchScreen" aria-pressed="true">场景</button>
+      <button class="nav-item" data-screen="flow" bindtap="switchScreen" aria-pressed="false">办事</button>
+      <button class="nav-item" data-screen="phrases" bindtap="switchScreen" aria-pressed="false">更多</button>
+    </view>
+    <view class="section-heading home-heading">
+      <view><text class="page-title" aria-role="heading" aria-level="1">校园场景</text><text class="body-note">选一个场景，点短句即可收藏或展示。</text></view>
+      <button class="text-button" bindtap="openNewScene">＋ 新建场景</button>
+    </view>
+    <view class="scene-grid">
+      <button
+        wx:for="{{sceneOptions}}"
+        wx:key="id"
+        class="scene-button {{sceneId === item.id ? 'selected' : ''}} {{item.custom ? 'custom-scene' : ''}}"
+        aria-label="{{item.label}}{{sceneId === item.id ? '，已选中' : ''}}"
+        aria-pressed="{{sceneId === item.id}}"
+        data-id="{{item.id}}"
+        bindtap="selectScene"
+      >
+        <image wx:if="{{item.image}}" class="scene-art" src="{{item.image}}" mode="aspectFit" aria-hidden="{{true}}"></image>
+        <view wx:else class="scene-symbol" aria-hidden="{{true}}">自</view>
+        <text>{{item.label}}</text>
+      </button>
+    </view>
+
+    <view wx:if="{{customSceneSelected}}" class="custom-scene-actions">
+      <button class="secondary" bindtap="openNewScenePhrase">添加场景短句</button>
+      <button class="secondary danger-outline" bindtap="deleteCustomScene">删除场景</button>
+    </view>
+    <text class="section-title phrase-heading" aria-role="heading" aria-level="2">{{phraseHeading}}</text>
+    <view wx:if="{{visiblePhrases.length}}" class="phrase-list">
+      <view class="phrase-row" wx:for="{{visiblePhrases}}" wx:key="id">
+        <button class="phrase-button" data-id="{{item.id}}" bindtap="showPhrase" aria-label="展示：{{item.text}}">
+          <text>{{item.text}}</text><view class="chevron" aria-hidden="{{true}}"></view>
+        </button>
+        <button
+          class="save-button {{item.saved ? 'saved' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="toggleFavorite"
+          aria-label="{{item.saved ? '取消收藏' : '收藏'}}：{{item.text}}"
+          aria-pressed="{{item.saved}}"
+        >{{item.saved ? '已收藏' : '收藏'}}</button>
+        <button wx:if="{{customSceneSelected}}" class="delete-button" data-id="{{item.id}}" bindtap="deleteScenePhrase" aria-label="删除场景短句：{{item.text}}">删除</button>
+      </view>
+    </view>
+    <view wx:else class="empty-favorites">这个场景还没有短句。点「添加场景短句」创建第一条。</view>
+  </view>
+</scroll-view>
+
+<scroll-view wx:elif="{{screen === 'flow'}}" class="screen" scroll-y="{{true}}">
+  <view class="column guide-content">
+    <view class="top-nav" role="tablist" aria-label="主要栏目">
+      <button class="nav-item" data-screen="home" bindtap="switchScreen" aria-pressed="false">沟通</button>
+      <button class="nav-item" data-screen="scenes" bindtap="switchScreen" aria-pressed="false">场景</button>
+      <button class="nav-item active" data-screen="flow" bindtap="switchScreen" aria-pressed="true">办事</button>
+      <button class="nav-item" data-screen="phrases" bindtap="switchScreen" aria-pressed="false">更多</button>
+    </view>
+    <view class="section-heading guide-heading">
+      <view><text class="page-title" aria-role="heading" aria-level="1">校园办事流程</text><text class="body-note">按窗口顺序点一句，再确认下一步。</text></view>
+    </view>
+    <view class="flow-list">
+      <button
+        wx:for="{{serviceSteps}}"
+        wx:key="id"
+        class="flow-step"
+        data-id="{{item.id}}"
+        bindtap="showServiceStep"
+        aria-label="第{{index + 1}}步，{{item.label}}：{{item.text}}"
+      >
+        <text class="flow-step-number" aria-hidden="{{true}}">{{index + 1}}</text>
+        <view class="flow-step-copy"><text class="flow-step-label">{{item.label}}</text><text class="flow-step-text">{{item.text}}</text></view>
+        <view class="chevron" aria-hidden="{{true}}"></view>
+      </button>
+    </view>
+  </view>
+</scroll-view>
+
+<scroll-view wx:elif="{{screen === 'phrases'}}" class="screen" scroll-y="{{true}}">
+  <view class="column guide-content">
+    <view class="top-nav" role="tablist" aria-label="主要栏目">
+      <button class="nav-item" data-screen="home" bindtap="switchScreen" aria-pressed="false">沟通</button>
+      <button class="nav-item" data-screen="scenes" bindtap="switchScreen" aria-pressed="false">场景</button>
+      <button class="nav-item" data-screen="flow" bindtap="switchScreen" aria-pressed="false">办事</button>
+      <button class="nav-item active" data-screen="phrases" bindtap="switchScreen" aria-pressed="true">更多</button>
+    </view>
+    <view class="section-heading guide-heading">
+      <view><text class="page-title" aria-role="heading" aria-level="1">我的短语</text><text class="body-note">管理本机短语、快速确认和显示设置。</text></view>
+    </view>
+    <button class="primary new-phrase-button" bindtap="openNewPhrase">新建自建短语</button>
+    <view wx:if="{{customPhrases.length}}" class="phrase-list custom-list">
+      <view class="phrase-row custom-phrase-row" wx:for="{{customPhrases}}" wx:key="id">
+        <button class="phrase-button" data-id="{{item.id}}" bindtap="showPhrase" aria-label="展示：{{item.text}}">
+          <text>{{item.text}}</text><view class="chevron" aria-hidden="{{true}}"></view>
+        </button>
+        <button
+          class="save-button {{item.saved ? 'saved' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="toggleFavorite"
+          aria-label="{{item.saved ? '取消收藏' : '收藏'}}：{{item.text}}"
+          aria-pressed="{{item.saved}}"
+        >{{item.saved ? '已收藏' : '收藏'}}</button>
+        <button class="delete-button" data-id="{{item.id}}" bindtap="deleteCustomPhrase" aria-label="删除短语：{{item.text}}">删除</button>
+      </view>
+    </view>
+    <view wx:else class="empty-favorites">还没有自建短语。点「新建自建短语」添加最常用的一句话。</view>
+
+    <view class="section-heading quick-manage-heading">
+      <text class="section-title" aria-role="heading" aria-level="2">快速确认</text>
+      <button class="text-button" bindtap="restoreQuickReplies">恢复全部</button>
+    </view>
+    <view wx:if="{{userQuickReplies.length}}" class="quick-manage-list">
+      <view class="quick-manage-row" wx:for="{{userQuickReplies}}" wx:key="id">
+        <text>{{item.text}}</text>
+        <button class="quick-remove-button" data-id="{{item.id}}" bindtap="removeQuickReply" aria-label="移除快速确认：{{item.text}}">移除</button>
+      </view>
+    </view>
+    <view wx:else class="empty-favorites">快速确认已全部移除。点「恢复全部」可以重新显示。</view>
+
+    <text class="section-title guide-settings-title" aria-role="heading" aria-level="2">本地设置</text>
+    <view class="guide-settings">
+      <button class="secondary" disabled="{{!favoriteIds.length}}" bindtap="clearFavorites">清除收藏</button>
+      <button class="secondary" bindtap="resetDisplay">恢复默认显示</button>
+    </view>
+    <button class="secondary restore-starters-button" bindtap="restoreStarterFavorites">恢复默认收藏短语</button>
+    <button class="secondary guide-open-button" bindtap="openOnboardingHelp">查看新手引导</button>
+    <button class="secondary guide-open-button" bindtap="openGuide">查看使用说明</button>
+    <text class="section-title guide-settings-title" aria-role="heading" aria-level="2">配置迁移</text>
+    <view class="config-actions">
+      <button class="secondary" bindtap="exportConfig">导出配置</button>
+      <button class="secondary" bindtap="importConfig">导入配置</button>
+    </view>
+    <text class="body-note config-note">导出的 JSON 文件包含收藏、自建短语、快速确认和显示设置，可在另一台手机导入。</text>
+  </view>
+</scroll-view>
+
+<scroll-view wx:elif="{{screen === 'newScene'}}" class="screen" scroll-y="{{true}}">
+  <view class="column guide-content">
+    <view class="section-heading guide-heading">
+      <text class="page-title" aria-role="heading" aria-level="1">新建场景</text>
+      <button class="text-button" bindtap="openScenes">返回场景</button>
+    </view>
+    <text class="body-note">给新场景起一个容易辨认的名字，例如「校医院」或「学生事务中心」。</text>
+    <view class="editor-single-field">
+      <input class="single-line-input" value="{{sceneLabelDraft}}" maxlength="20" placeholder="场景名称" placeholder-class="draft-placeholder" aria-label="场景名称" bindinput="updateSceneLabel" />
+    </view>
+    <view class="editor-actions custom-actions">
+      <text class="character-count">{{sceneLabelDraft.length}} / 20 字</text>
+      <button class="text-button" bindtap="openScenes">取消</button>
+      <button class="primary submit-button" disabled="{{!sceneLabelCanSave}}" bindtap="saveCustomScene">保存场景</button>
+    </view>
+  </view>
+</scroll-view>
+
+<scroll-view wx:elif="{{screen === 'newScenePhrase'}}" class="screen" scroll-y="{{true}}">
+  <view class="column guide-content">
+    <view class="section-heading guide-heading">
+      <text class="page-title" aria-role="heading" aria-level="1">添加场景短句</text>
+      <button class="text-button" bindtap="openScenes">返回场景</button>
+    </view>
+    <text class="body-note">短句会加入当前自定义场景，最多 160 字。</text>
+    <textarea class="draft-field custom-draft-field" value="{{scenePhraseDraft}}" maxlength="{{maxLength}}" placeholder="输入这个场景常用的话" placeholder-class="draft-placeholder" aria-label="场景短句" adjust-position="{{true}}" show-confirm-bar="{{false}}" bindinput="updateScenePhraseDraft"></textarea>
+    <view class="editor-actions custom-actions">
+      <text class="character-count">{{scenePhraseDraft.length}} / {{maxLength}} 字</text>
+      <button class="text-button" bindtap="openScenes">取消</button>
+      <button class="primary submit-button" disabled="{{!scenePhraseCanSave}}" bindtap="saveScenePhrase">保存短句</button>
+    </view>
+  </view>
+</scroll-view>
+
+<scroll-view wx:elif="{{screen === 'newPhrase'}}" class="screen" scroll-y="{{true}}">
+  <view class="column guide-content">
+    <view class="section-heading guide-heading">
+      <text class="page-title" aria-role="heading" aria-level="1">新建短语</text>
+      <button class="text-button" bindtap="cancelNewPhrase">返回我的短语</button>
+    </view>
+    <text class="body-note">写一句在校园里经常需要展示的话，保存在本机。</text>
+    <textarea
+      class="draft-field custom-draft-field"
+      value="{{customDraft}}"
+      maxlength="{{maxLength}}"
+      placeholder="例如：请带我去校医院。"
+      placeholder-class="draft-placeholder"
+      aria-label="新建短语文字"
+      adjust-position="{{true}}"
+      show-confirm-bar="{{false}}"
+      bindinput="updateCustomDraft"
+    ></textarea>
+    <view class="editor-actions custom-actions">
+      <text class="character-count">{{customDraft.length}} / {{maxLength}} 字</text>
+      <button class="text-button" bindtap="cancelNewPhrase">取消</button>
+      <button class="primary submit-button" disabled="{{!customCanSave}}" bindtap="saveCustomPhrase">保存</button>
+    </view>
+  </view>
+</scroll-view>
+
+<view wx:elif="{{screen === 'board'}}" class="screen board {{highContrast ? 'high-contrast' : ''}} {{displayOnly ? 'display-only' : ''}}">
+  <view wx:if="{{!displayOnly}}" class="column board-heading">
+    <text class="board-title" aria-role="heading" aria-level="1">{{isReply ? '对方的回复' : '给对方看的话'}}</text>
+    <text class="body-note">{{isReply ? '把手机递回给对方' : '请把手机递给对方'}}</text>
+  </view>
+  <scroll-view class="board-scroll" scroll-y="{{true}}">
+    <view class="board-message"><text class="message-text" style="font-size: {{messageSize}}px;" aria-live="polite">{{message}}</text></view>
+  </scroll-view>
+  <view wx:if="{{!displayOnly}}" class="column board-footer">
+    <view class="board-main-actions">
+      <button wx:if="{{undoState.hasPrevious}}" class="secondary undo-button" bindtap="undoMessage">撤回上一句</button>
+      <button wx:if="{{isReply}}" class="primary" bindtap="continueConversation">继续交流</button>
+      <button class="{{isReply ? 'secondary' : 'primary'}}" bindtap="openReply">对方回复</button>
+    </view>
+    <view class="board-controls">
+      <button class="setting-button" bindtap="cycleFontSize" aria-label="字号，当前{{fontLabels[fontLevel]}}，点击切换"><text>字号</text><text class="setting-value">{{fontLabels[fontLevel]}}</text></button>
+      <button class="setting-button" bindtap="toggleContrast" aria-pressed="{{highContrast}}" aria-label="高对比，{{highContrast ? '已开启' : '已关闭'}}"><text>高对比</text><text class="setting-value">{{highContrast ? '已开启' : '已关闭'}}</text></button>
+      <button class="setting-button display-entry" bindtap="enterDisplay">全屏展示</button>
+      <button class="setting-button end-button" bindtap="endConversation">结束交流</button>
+    </view>
+  </view>
+  <view wx:if="{{displayOnly}}" class="display-dock">
+    <button wx:if="{{undoState.hasPrevious}}" class="display-action" bindtap="undoMessage">撤回</button>
+    <button class="display-action display-exit" bindtap="exitDisplay">退出展示</button>
+  </view>
+</view>
+
+<scroll-view wx:elif="{{screen === 'guide'}}" class="screen" scroll-y="{{true}}">
+  <view class="column guide-content">
+    <view class="top-nav" role="tablist" aria-label="主要栏目">
+      <button class="nav-item" data-screen="home" bindtap="switchScreen" aria-pressed="false">沟通</button>
+      <button class="nav-item" data-screen="scenes" bindtap="switchScreen" aria-pressed="false">场景</button>
+      <button class="nav-item" data-screen="flow" bindtap="switchScreen" aria-pressed="false">办事</button>
+      <button class="nav-item active" data-screen="phrases" bindtap="switchScreen" aria-pressed="true">更多</button>
+    </view>
+    <view class="section-heading guide-heading">
+      <text class="page-title" aria-role="heading" aria-level="1">使用说明</text>
+      <button class="text-button" bindtap="closeGuide">返回更多</button>
+    </view>
+    <view class="guide-steps">
+      <view class="guide-step">
+        <image src="/assets/guide-tap.png" class="guide-art" mode="aspectFit" aria-hidden="{{true}}"></image>
+        <view><text class="guide-step-title">点一句</text><text class="body-note">从场景或收藏中点短句，也可以写一句、拼一句。</text></view>
+      </view>
+      <view class="guide-step">
+        <image src="/assets/guide-pass.png" class="guide-art" mode="aspectFit" aria-hidden="{{true}}"></image>
+        <view><text class="guide-step-title">递手机</text><text class="body-note">把手机递给对方；需要时点「朗读」听声音，或全屏放大。</text></view>
+      </view>
+      <view class="guide-step">
+        <image src="/assets/guide-reply.png" class="guide-art" mode="aspectFit" aria-hidden="{{true}}"></image>
+        <view><text class="guide-step-title">回一句</text><text class="body-note">对方点「对方回复」，输入或点快速确认；点错可撤回。</text></view>
+      </view>
+    </view>
+    <view class="guide-advice">
+      <text class="section-title" aria-role="heading" aria-level="2">沟通建议</text>
+      <text class="body-note">一次说一件事，给对方留出阅读时间。收藏、自建短语和快速确认都保存在本机；结束后会清除当次消息。</text>
+    </view>
+  </view>
+</scroll-view>
+
+
+
+
+
+
+

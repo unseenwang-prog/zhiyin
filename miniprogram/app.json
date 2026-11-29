@@ -1,0 +1,10 @@
+{
+  "pages": ["pages/index/index"],
+  "window": {
+    "navigationBarTitleText": "织音",
+    "navigationBarBackgroundColor": "#FAF7EF",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FAF7EF"
+  },
+  "sitemapLocation": "sitemap.json"
+}
