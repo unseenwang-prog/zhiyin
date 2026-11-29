@@ -4,6 +4,10 @@
 
 本仓库包含可直接运行的网页版和 Android 1.5.0 安装包。网页版复用当前产品的完整功能：写一句、拼句、场景、办事流程、收藏、自定义场景、自定义拼句词条、对话回复、全屏展示、系统朗读、配置导出导入和首次引导。
 
+## 在线体验
+
+[https://unseenwang-prog.github.io/zhiyin/](https://unseenwang-prog.github.io/zhiyin/)
+
 ## 直接体验
 
 打开 `docs/index.html` 即可本地体验。
