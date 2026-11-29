@@ -541,6 +541,8 @@ test('收藏与显示偏好可恢复，缓存不保存临时消息', () => {
 test('Web 版使用浏览器系统语音并支持男女声切换', () => {
   assert.match(webSource, /window\.speechSynthesis/)
   assert.match(webSource, /window\.ZhiyinTts \|\| !synth/)
+  assert.ok(!webSource.includes('art.src = scene.image.slice(1)'))
+  assert.ok(webSource.includes("art.src = scene.image.startsWith('/') ? scene.image.slice(1) : scene.image"))
   assert.match(webSource, /new SpeechSynthesisUtterance/)
   assert.match(webSource, /utterance\.pitch = mode === 'male' \? 0\.72 : 1\.12/)
   assert.match(webSource, /voiceschanged/)

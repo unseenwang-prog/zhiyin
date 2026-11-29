@@ -411,7 +411,7 @@ window.mountZhiyin = (definePage, catalog) => {
       if (scene.image) {
         const art = document.createElement('img')
         art.className = 'scene-art'
-        art.src = scene.image.slice(1)
+        art.src = scene.image.startsWith('/') ? scene.image.slice(1) : scene.image
         art.alt = ''
         tile.insertBefore(art, tile.firstChild)
       } else {
@@ -622,7 +622,7 @@ window.mountZhiyin = (definePage, catalog) => {
       tile.dataset.id = scene.id
       const art = document.createElement('img')
       art.className = 'scene-art'
-      art.src = scene.image.slice(1)
+      art.src = scene.image.startsWith('/') ? scene.image.slice(1) : scene.image
       art.alt = ''
       tile.insertBefore(art, tile.firstChild)
       $('#scenes-list').appendChild(tile)
